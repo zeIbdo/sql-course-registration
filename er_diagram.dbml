@@ -1,0 +1,72 @@
+// Tələbələrin kurslara qeydiyyatı: ER diaqramı
+// dbdiagram.io-da açmaq üçün: faylın mətnini sol tərəfə yapışdırın
+
+Table departments {
+  dept_id serial [pk]
+  dept_name varchar(100) [not null, unique]
+  building varchar(50) [not null]
+}
+
+Table instructors {
+  instructor_id serial [pk]
+  first_name varchar(50) [not null]
+  last_name varchar(50) [not null]
+  dept_id int [not null]
+}
+
+Table students {
+  student_id varchar(10) [pk]
+  first_name varchar(50) [not null]
+  last_name varchar(50) [not null]
+  email varchar(100) [not null, unique]
+}
+
+Table student_phones {
+  student_id varchar(10) [not null]
+  phone varchar(20) [not null]
+
+  indexes {
+    (student_id, phone) [pk]
+  }
+}
+
+Table courses {
+  course_code varchar(10) [pk]
+  title varchar(100) [not null]
+  credits int [not null, note: 'CHECK 1-6']
+  dept_id int [not null]
+  instructor_id int [not null]
+}
+
+Table semesters {
+  semester_id serial [pk]
+  term varchar(10) [not null, note: 'Payız və ya Yaz']
+  year int [not null]
+  start_date date [not null]
+  end_date date [not null]
+
+  indexes {
+    (term, year) [unique]
+  }
+}
+
+Table enrollments {
+  student_id varchar(10) [not null]
+  course_code varchar(10) [not null]
+  semester_id int [not null]
+  grade decimal(5,2) [note: 'CHECK 0-100']
+
+  indexes {
+    (student_id, course_code, semester_id) [pk]
+  }
+
+  Note: 'students və courses arasında çox-çox əlaqə'
+}
+
+Ref: instructors.dept_id > departments.dept_id
+Ref: courses.dept_id > departments.dept_id
+Ref: courses.instructor_id > instructors.instructor_id
+Ref: student_phones.student_id > students.student_id [delete: cascade]
+Ref: enrollments.student_id > students.student_id
+Ref: enrollments.course_code > courses.course_code
+Ref: enrollments.semester_id > semesters.semester_id
