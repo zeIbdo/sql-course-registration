@@ -1,0 +1,46 @@
+name: SQL check
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  run-sql:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: kurs_qeydiyyati
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: kurs_qeydiyyati
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run schema.sql, data.sql, queries.sql on empty database
+        run: |
+          psql -v ON_ERROR_STOP=1 -f schema.sql
+          psql -v ON_ERROR_STOP=1 -f data.sql
+          psql -v ON_ERROR_STOP=1 -f queries.sql
+
+      - name: Run them again (files must be re-runnable)
+        run: psql -v ON_ERROR_STOP=1 -f schema.sql -f data.sql -f queries.sql
+
+      - name: Row counts
+        run: |
+          psql -c "SELECT 'departments' AS tbl, count(*) FROM departments
+                   UNION ALL SELECT 'instructors', count(*) FROM instructors
+                   UNION ALL SELECT 'students', count(*) FROM students
+                   UNION ALL SELECT 'courses', count(*) FROM courses
+                   UNION ALL SELECT 'enrollments', count(*) FROM enrollments"
