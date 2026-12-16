@@ -105,3 +105,30 @@ JOIN semesters sm ON sm.semester_id = e.semester_id
 WHERE sm.term = 'Payız' AND sm.year = 2026
 GROUP BY s.student_id, s.first_name, s.last_name
 ORDER BY total_credits DESC, s.student_id;
+
+
+-- Q11: UPDATE. Qiymət səhv daxil edilib: Tural Kərimovun (S102) Payız 2026-da CS101 qiyməti 65 yox, 75 olmalıdır.
+UPDATE enrollments
+SET grade = 75
+WHERE student_id = 'S102'
+  AND course_code = 'CS101'
+  AND semester_id = (SELECT semester_id FROM semesters WHERE term = 'Payız' AND year = 2026);
+
+-- yoxlama
+SELECT student_id, course_code, semester_id, grade
+FROM enrollments
+WHERE student_id = 'S102' AND course_code = 'CS101';
+
+
+-- Q12: DELETE. Kənan Məlikov (S108) Payız 2026-da PHYS210 kursundan çıxır.
+DELETE FROM enrollments
+WHERE student_id = 'S108'
+  AND course_code = 'PHYS210'
+  AND semester_id = (SELECT semester_id FROM semesters WHERE term = 'Payız' AND year = 2026);
+
+-- yoxlama: qeydiyyat silindi, kurs isə courses cədvəlində qalır
+SELECT c.course_code, c.title, COUNT(e.student_id) AS student_count
+FROM courses c
+LEFT JOIN enrollments e ON e.course_code = c.course_code
+WHERE c.course_code = 'PHYS210'
+GROUP BY c.course_code, c.title;
